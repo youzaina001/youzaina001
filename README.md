@@ -27,6 +27,7 @@ Python data products, production pipelines, and internal data tooling for biomed
 ## Selected open-source work
 
 - **[airflow-dq-agent](https://github.com/youzaina001/airflow-dq-agent)**: Airflow 3 data-quality remediation engine. Deterministic Polars checks, allow-listed actions, HITL approval, and target-fingerprint rechecks in one `SERIALIZABLE` PostgreSQL transaction. The model never writes SQL.
+- **[api-usage-streaming](https://github.com/youzaina001/api-usage-streaming)**: Kafka to PostgreSQL streaming pipeline reconciling API usage events into daily request and token totals, committing facts, outcomes, and the next offset in one transaction per batch.
 - **[LedgerLens (`invoice-exception-workbench`)](https://github.com/youzaina001/invoice-exception-workbench)**: FastAPI and PostgreSQL 16 invoice triage workbench with 4 least-privilege DB roles, row-level security, transaction-scoped advisory locks, and offline evaluation replay.
 - **[geocrawl](https://github.com/youzaina001/geocrawl)** ([live explorer](https://youzaina.fr/projects/geocrawl/)): Python and DuckDB crawl-freshness pipeline comparing archived web snapshots with visible-prose extraction, three-word run deduplication, and SHA-256 manifest provenance.
 
