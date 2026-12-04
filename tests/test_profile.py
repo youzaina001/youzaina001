@@ -19,20 +19,6 @@ if str(SCRIPTS_DIR) not in sys.path:
 EXPECTED_ASSETS = {
     "hero-light.svg",
     "hero-dark.svg",
-    "card-airflow-light.svg",
-    "card-airflow-dark.svg",
-    "card-streaming-light.svg",
-    "card-streaming-dark.svg",
-    "card-ledgerlens-light.svg",
-    "card-ledgerlens-dark.svg",
-    "card-geocrawl-light.svg",
-    "card-geocrawl-dark.svg",
-    "btn-portfolio-light.svg",
-    "btn-portfolio-dark.svg",
-    "btn-linkedin-light.svg",
-    "btn-linkedin-dark.svg",
-    "btn-email-light.svg",
-    "btn-email-dark.svg",
 }
 
 FORBIDDEN_TERMS = (
@@ -46,10 +32,6 @@ FORBIDDEN_TERMS = (
 )
 
 REQUIRED_LINKS = (
-    "https://github.com/youzaina001/airflow-dq-agent",
-    "https://github.com/youzaina001/api-usage-streaming",
-    "https://github.com/youzaina001/invoice-exception-workbench",
-    "https://github.com/youzaina001/geocrawl",
     "https://youzaina.fr",
     "https://www.linkedin.com/in/youzaina001/",
     "mailto:work@youzaina.fr",
@@ -158,14 +140,14 @@ class ProfileLandingPageTests(unittest.TestCase):
                 self.assertIn(url, readme)
 
         asset_refs = re.findall(r'(?:srcset|src)="(\./assets/[^"]+)"', readme)
-        self.assertGreaterEqual(len(asset_refs), 24)
+        self.assertEqual(len(asset_refs), 3)
         for ref in asset_refs:
             target = REPO_ROOT / ref.removeprefix("./")
             with self.subTest(asset_ref=ref):
                 self.assertTrue(target.is_file(), f"Missing referenced asset {ref}")
 
         picture_blocks = re.findall(r"<picture>.*?</picture>", readme, flags=re.DOTALL)
-        self.assertEqual(len(picture_blocks), 8, "Expected 1 hero + 4 card + 3 button pictures")
+        self.assertEqual(len(picture_blocks), 1, "Expected 1 hero picture")
         for index, block in enumerate(picture_blocks, start=1):
             with self.subTest(picture_index=index):
                 self.assertIn('media="(prefers-color-scheme: dark)"', block)
