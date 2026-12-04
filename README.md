@@ -4,9 +4,9 @@
       <source media="(prefers-color-scheme: dark)" srcset="./assets/hero-dark.svg" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/hero-light.svg" />
       <img
-        alt="Yassine Ouzaina, Data Engineer in Paris: open-source data pipelines, quality contracts, and transaction-safe systems."
+        alt="Yassine Ouzaina, Data Engineer in Paris: Data pipelines that fail loud, commit clean, and leave receipts."
         src="./assets/hero-light.svg"
-        width="814"
+        width="580"
       />
     </picture>
   </a>

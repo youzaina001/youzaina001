@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate light and dark Quality Plate hero SVGs for the GitHub profile README."""
+"""Generate light and dark minimal monochrome hero SVGs for the GitHub profile README."""
 
 from __future__ import annotations
 
@@ -22,46 +22,28 @@ FONT_MONO = (
 
 PALETTES: dict[Theme, dict[str, str]] = {
     "light": {
-        "plate_top": "#ffffff",
-        "plate_bottom": "#f6f8f7",
-        "plate_check_surface": "#f6f8f7",
-        "plate_border": "#c5cdd2",
-        "hero_shadow": "#11132b",
-        "hero_shadow_opacity": "0.07",
-        "wordmark": "#2f35a6",
-        "text_primary": "#11132b",
-        "text_secondary": "#3c405c",
-        "text_tertiary": "#55597a",
-        "strip_bg": "#1b1f5e",
-        "strip_rule": "#1b1f5e",
-        "strip_stack": "#f0f2ff",
-        "strip_location": "#c4c7ef",
-        "mark_passed": "#2f35a6",
-        "mark_flagged": "#d0306b",
-        "mark_queued": "#55597a",
-        "mark_proposed_fill": "#f6d35b",
-        "mark_proposed_ring": "#8a6400",
+        "canvas": "#ffffff",
+        "title": "#1f2328",
+        "tagline": "#4b535d",
+        "meta": "#57606a",
+        "rule": "#d0d7de",
+        "connector": "#c5ccd3",
+        "mark_queued": "#656d76",
+        "mark_flagged": "#57606a",
+        "mark_passed": "#32383f",
+        "mark_fixed": "#1f2328",
     },
     "dark": {
-        "plate_top": "#181d33",
-        "plate_bottom": "#121626",
-        "plate_check_surface": "#181d33",
-        "plate_border": "#3a4173",
-        "hero_shadow": "#000000",
-        "hero_shadow_opacity": "0.38",
-        "wordmark": "#aeb3ff",
-        "text_primary": "#f6f6ff",
-        "text_secondary": "#c4c7ef",
-        "text_tertiary": "#a3a8d9",
-        "strip_bg": "#23286e",
-        "strip_rule": "#3e4596",
-        "strip_stack": "#f6f6ff",
-        "strip_location": "#c4c7ef",
-        "mark_passed": "#aeb3ff",
-        "mark_flagged": "#ff7aa8",
-        "mark_queued": "#9ea3d4",
-        "mark_proposed_fill": "#f6d35b",
-        "mark_proposed_ring": "#f6d35b",
+        "canvas": "#0d1117",
+        "title": "#f0f6fc",
+        "tagline": "#b1bac4",
+        "meta": "#8b949e",
+        "rule": "#30363d",
+        "connector": "#3b434b",
+        "mark_queued": "#8b949e",
+        "mark_flagged": "#9ea7b3",
+        "mark_passed": "#c9d1d9",
+        "mark_fixed": "#f0f6fc",
     },
 }
 
@@ -69,31 +51,18 @@ PALETTES: dict[Theme, dict[str, str]] = {
 def _build_contrast_checks() -> list[tuple[str, str, str, float]]:
     checks: list[tuple[str, str, str, float]] = []
     for theme_name, p in PALETTES.items():
-        surface = p["plate_check_surface"]
-        strip_bg = p["strip_bg"]
+        canvas = p["canvas"]
         checks.extend(
             [
-                (f"hero_{theme_name}.wordmark", p["wordmark"], surface, 4.5),
-                (f"hero_{theme_name}.title", p["text_primary"], surface, 4.5),
-                (f"hero_{theme_name}.subtitle", p["text_secondary"], surface, 4.5),
-                (f"hero_{theme_name}.tagline", p["text_tertiary"], surface, 4.5),
-                (f"hero_{theme_name}.strip_stack", p["strip_stack"], strip_bg, 4.5),
-                (f"hero_{theme_name}.strip_location", p["strip_location"], strip_bg, 4.5),
-                (f"hero_{theme_name}.mark_passed", p["mark_passed"], surface, 3.0),
-                (f"hero_{theme_name}.mark_flagged", p["mark_flagged"], surface, 3.0),
-                (f"hero_{theme_name}.mark_queued", p["mark_queued"], surface, 3.0),
-                (f"hero_{theme_name}.mark_proposed", p["mark_proposed_ring"], surface, 3.0),
+                (f"hero_{theme_name}.title", p["title"], canvas, 4.5),
+                (f"hero_{theme_name}.tagline", p["tagline"], canvas, 4.5),
+                (f"hero_{theme_name}.meta", p["meta"], canvas, 4.5),
+                (f"hero_{theme_name}.mark_queued", p["mark_queued"], canvas, 3.0),
+                (f"hero_{theme_name}.mark_flagged", p["mark_flagged"], canvas, 3.0),
+                (f"hero_{theme_name}.mark_passed", p["mark_passed"], canvas, 3.0),
+                (f"hero_{theme_name}.mark_fixed", p["mark_fixed"], canvas, 3.0),
             ]
         )
-
-    checks.append(
-        (
-            "hero_light.proposed_ring_vs_fill",
-            PALETTES["light"]["mark_proposed_ring"],
-            PALETTES["light"]["mark_proposed_fill"],
-            3.0,
-        )
-    )
     return checks
 
 
@@ -105,131 +74,72 @@ def esc(value: str) -> str:
     return html.escape(value, quote=True)
 
 
-def render_well(
-    cx: float,
-    cy: float,
-    r: float,
-    state: str,
-    palette: dict[str, str],
-    clip_id: str,
-) -> tuple[str, str]:
-    """Return (defs_svg, group_svg) for one Quality Plate well mark."""
-    stroke_w = 1.9
-    if state == "queued":
-        body = (
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" '
-            f'fill="none" stroke="{palette["mark_queued"]}" stroke-width="{stroke_w:.1f}" />'
-        )
-        return "", body
-    if state == "flagged":
-        d = r * 0.85
-        defs = (
-            f'<clipPath id="{esc(clip_id)}">'
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" />'
-            f"</clipPath>"
-        )
-        hatch = (
-            f'<g clip-path="url(#{esc(clip_id)})" stroke="{palette["mark_flagged"]}" '
-            f'stroke-width="1.5" stroke-linecap="round">'
-            f'<line x1="{cx - d:.1f}" y1="{cy + d:.1f}" x2="{cx + d:.1f}" y2="{cy - d:.1f}" />'
-            f'<line x1="{cx - d:.1f}" y1="{cy:.1f}" x2="{cx:.1f}" y2="{cy - d:.1f}" />'
-            f'<line x1="{cx:.1f}" y1="{cy + d:.1f}" x2="{cx + d:.1f}" y2="{cy:.1f}" />'
-            f"</g>"
-        )
-        ring = (
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" '
-            f'fill="none" stroke="{palette["mark_flagged"]}" stroke-width="{stroke_w:.1f}" />'
-        )
-        return defs, hatch + ring
-    if state == "proposed":
-        body = (
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" '
-            f'fill="{palette["mark_proposed_fill"]}" '
-            f'stroke="{palette["mark_proposed_ring"]}" stroke-width="{stroke_w:.1f}" />'
-        )
-        return "", body
-    if state == "passed":
-        body = (
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" '
-            f'fill="{palette["mark_passed"]}" />'
-        )
-        return "", body
-    if state == "fixed":
-        dot_r = max(2.2, r * 0.36)
-        body = (
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" '
-            f'fill="none" stroke="{palette["mark_passed"]}" stroke-width="{stroke_w:.1f}" />'
-            f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{dot_r:.1f}" '
-            f'fill="{palette["mark_passed"]}" />'
-        )
-        return "", body
-    raise ValueError(f"Unknown well state: {state!r}")
+def render_marks(theme: Theme, p: dict[str, str]) -> tuple[str, str]:
+    """Return (defs_svg, group_svg) for the top monochrome state progression."""
+    cy = 24.0
+    r = 6.5
+    d = r * 0.85
+    clip_id = f"hero-flag-clip-{theme}"
+
+    defs = (
+        f'<clipPath id="{esc(clip_id)}">'
+        f'<circle cx="270.0" cy="{cy:.1f}" r="{r:.1f}" />'
+        f"</clipPath>"
+    )
+
+    connectors = "\n  ".join(
+        f'<line x1="{x1:.1f}" y1="{cy:.1f}" x2="{x2:.1f}" y2="{cy:.1f}" '
+        f'stroke="{p["connector"]}" stroke-width="1.2" stroke-linecap="round" />'
+        for x1, x2 in ((239.5, 260.5), (279.5, 300.5), (319.5, 340.5))
+    )
+
+    queued = (
+        f'<circle cx="230.0" cy="{cy:.1f}" r="{r:.1f}" '
+        f'fill="none" stroke="{p["mark_queued"]}" stroke-width="1.6" />'
+    )
+    flagged = (
+        f'<g clip-path="url(#{esc(clip_id)})" stroke="{p["mark_flagged"]}" '
+        f'stroke-width="1.4" stroke-linecap="round">'
+        f'<line x1="{270.0 - d:.1f}" y1="{cy + d:.1f}" x2="{270.0 + d:.1f}" y2="{cy - d:.1f}" />'
+        f'<line x1="{270.0 - d:.1f}" y1="{cy:.1f}" x2="270.0" y2="{cy - d:.1f}" />'
+        f'<line x1="270.0" y1="{cy + d:.1f}" x2="{270.0 + d:.1f}" y2="{cy:.1f}" />'
+        f"</g>\n  "
+        f'<circle cx="270.0" cy="{cy:.1f}" r="{r:.1f}" '
+        f'fill="none" stroke="{p["mark_flagged"]}" stroke-width="1.6" />'
+    )
+    passed = f'<circle cx="310.0" cy="{cy:.1f}" r="{r:.1f}" fill="{p["mark_passed"]}" />'
+    fixed = (
+        f'<circle cx="350.0" cy="{cy:.1f}" r="{r:.1f}" '
+        f'fill="none" stroke="{p["mark_fixed"]}" stroke-width="1.8" />\n  '
+        f'<circle cx="350.0" cy="{cy:.1f}" r="2.4" fill="{p["mark_fixed"]}" />'
+    )
+
+    body = "\n  ".join([connectors, queued, flagged, passed, fixed])
+    return defs, body
 
 
 def render_hero(theme: Theme) -> str:
-    """Render the 814x232 Quality Plate hero SVG for light or dark mode."""
+    """Render the 580x168 minimal monochrome hero SVG for light or dark mode."""
     p = PALETTES[theme]
-    defs_parts = [
-        f'<linearGradient id="plate-grad-{theme}" x1="0" y1="0" x2="0" y2="1">'
-        f'<stop offset="0%" stop-color="{p["plate_top"]}" />'
-        f'<stop offset="100%" stop-color="{p["plate_bottom"]}" />'
-        f"</linearGradient>",
-        f'<clipPath id="plate-clip-{theme}">'
-        f'<rect x="8" y="6" width="798" height="212" rx="16" />'
-        f"</clipPath>",
-        f'<filter id="hero-shadow-{theme}" x="-5%" y="-5%" width="110%" height="120%">'
-        f'<feDropShadow dx="0" dy="5" stdDeviation="6" '
-        f'flood-color="{p["hero_shadow"]}" flood-opacity="{p["hero_shadow_opacity"]}" />'
-        f"</filter>",
-    ]
-
-    well_parts: list[str] = []
-    wells = [
-        (689.0, "queued"),
-        (715.0, "flagged"),
-        (741.0, "proposed"),
-        (767.0, "fixed"),
-    ]
-    for idx, (cx, state) in enumerate(wells):
-        w_def, w_svg = render_well(cx, 36.0, 8.5, state, p, f"hero-well-{theme}-{idx}")
-        if w_def:
-            defs_parts.append(w_def)
-        well_parts.append(w_svg)
+    mark_defs, mark_body = render_marks(theme, p)
 
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 814 232" '
-        f'width="814" height="232" role="img">\n'
-        f"  <title>Yassine Ouzaina, Data Engineer in Paris: open-source data pipelines, "
-        f"quality contracts, and transaction-safe systems.</title>\n"
-        f"  <defs>\n    "
-        + "\n    ".join(defs_parts)
-        + "\n  </defs>\n"
-        f'  <rect x="8" y="6" width="798" height="212" rx="16" '
-        f'fill="{p["plate_bottom"]}" filter="url(#hero-shadow-{theme})" />\n'
-        f'  <g clip-path="url(#plate-clip-{theme})">\n'
-        f'    <rect x="8" y="6" width="798" height="212" fill="url(#plate-grad-{theme})" />\n'
-        f'    <rect x="8" y="180" width="798" height="38" fill="{p["strip_bg"]}" />\n'
-        f'    <line x1="8" y1="180" x2="806" y2="180" stroke="{p["strip_rule"]}" stroke-width="1" />\n'
-        f"  </g>\n"
-        f'  <rect x="8" y="6" width="798" height="212" rx="16" '
-        f'fill="none" stroke="{p["plate_border"]}" stroke-width="1.2" />\n'
-        f'  <text x="38" y="40" font-family="{esc(FONT_MONO)}" font-size="12.5" '
-        f'font-weight="700" fill="{p["wordmark"]}">youzaina.fr</text>\n'
-        + "  "
-        + "\n  ".join(well_parts)
-        + f'\n  <text x="38" y="102" font-family="{esc(FONT_SANS)}" font-size="38" '
-        f'font-weight="800" letter-spacing="-0.9" fill="{p["text_primary"]}">'
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 168" '
+        f'width="580" height="168" role="img">\n'
+        f"  <title>Yassine Ouzaina, Data Engineer in Paris: "
+        f"Data pipelines that fail loud, commit clean, and leave receipts.</title>\n"
+        f"  <defs>\n    {mark_defs}\n  </defs>\n"
+        f"  {mark_body}\n"
+        f'  <text x="290" y="80" text-anchor="middle" font-family="{esc(FONT_SANS)}" '
+        f'font-size="38" font-weight="800" letter-spacing="-1.0" fill="{p["title"]}">'
         f"Yassine Ouzaina</text>\n"
-        f'  <text x="38" y="130" font-family="{esc(FONT_SANS)}" font-size="16" '
-        f'font-weight="600" fill="{p["text_secondary"]}">Data Engineer</text>\n'
-        f'  <text x="38" y="156" font-family="{esc(FONT_SANS)}" font-size="14" '
-        f'font-weight="400" fill="{p["text_tertiary"]}">'
-        f"Open-source data pipelines, quality contracts, and transaction-safe systems.</text>\n"
-        f'  <text x="38" y="203" font-family="{esc(FONT_MONO)}" font-size="11.5" '
-        f'font-weight="500" fill="{p["strip_stack"]}">'
-        f"Python · SQL · Airflow · Kafka · Polars · DuckDB · PostgreSQL</text>\n"
-        f'  <text x="776" y="203" text-anchor="end" font-family="{esc(FONT_MONO)}" '
-        f'font-size="11.5" font-weight="600" fill="{p["strip_location"]}">Paris</text>\n'
+        f'  <text x="290" y="114" text-anchor="middle" font-family="{esc(FONT_SANS)}" '
+        f'font-size="16" font-weight="400" fill="{p["tagline"]}">'
+        f"Data pipelines that fail loud, commit clean, and leave receipts.</text>\n"
+        f'  <text x="290" y="142" text-anchor="middle" font-family="{esc(FONT_MONO)}" '
+        f'font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{p["meta"]}">'
+        f"DATA ENGINEER · PARIS</text>\n"
+        f'  <line x1="258" y1="162" x2="322" y2="162" stroke="{p["rule"]}" stroke-width="1" />\n'
         f"</svg>\n"
     )
 
