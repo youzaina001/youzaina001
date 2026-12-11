@@ -156,6 +156,16 @@ class ProfileLandingPageTests(unittest.TestCase):
                 self.assertIsNotNone(alt_match, "Missing <img> with non-empty alt attribute")
                 self.assertTrue(alt_match.group(1).strip())
 
+    def test_profile_names_data_work_even_when_the_hero_image_is_hidden(self) -> None:
+        readme = README_PATH.read_text(encoding="utf-8")
+        for file in [README_PATH, *ASSETS_DIR.glob("*.svg")]:
+            self.assertIn("Reliable pipelines for biomedical and product data", file.read_text())
+        self.assertIn("Python and SQL", readme.split("</picture>")[1])
+        projects = re.findall(r"^[-] \*\*\[([^\]]+)\]", readme, re.MULTILINE)
+        self.assertEqual(projects[:4], ["airflow-dq-agent", "api-usage-streaming", "geocrawl", "LedgerLens"])
+        self.assertIn("three runtime", readme)
+        self.assertNotIn("4 least-privilege", readme)
+
     def test_palette_wcag_contrast(self) -> None:
         import generate_assets
 

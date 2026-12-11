@@ -126,18 +126,18 @@ def render_hero(theme: Theme) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 168" '
         f'width="580" height="168" role="img">\n'
-        f"  <title>Yassine Ouzaina, Data Engineer in Paris: "
-        f"Data pipelines that fail loud, commit clean, and leave receipts.</title>\n"
+        f"  <title>Yassine Ouzaina, Data Engineer in Paris. "
+        f"Reliable pipelines for biomedical and product data.</title>\n"
         f"  <defs>\n    {mark_defs}\n  </defs>\n"
         f"  {mark_body}\n"
         f'  <text x="290" y="80" text-anchor="middle" font-family="{esc(FONT_SANS)}" '
         f'font-size="38" font-weight="800" letter-spacing="-1.0" fill="{p["title"]}">'
         f"Yassine Ouzaina</text>\n"
         f'  <text x="290" y="114" text-anchor="middle" font-family="{esc(FONT_SANS)}" '
-        f'font-size="16" font-weight="400" fill="{p["tagline"]}">'
-        f"Data pipelines that fail loud, commit clean, and leave receipts.</text>\n"
+        f'font-size="19" font-weight="500" fill="{p["tagline"]}">'
+        f"Reliable pipelines for biomedical and product data.</text>\n"
         f'  <text x="290" y="142" text-anchor="middle" font-family="{esc(FONT_MONO)}" '
-        f'font-size="11.5" font-weight="600" letter-spacing="1.6" fill="{p["meta"]}">'
+        f'font-size="14" font-weight="600" letter-spacing="1.6" fill="{p["meta"]}">'
         f"DATA ENGINEER · PARIS</text>\n"
         f'  <line x1="258" y1="162" x2="322" y2="162" stroke="{p["rule"]}" stroke-width="1" />\n'
         f"</svg>\n"
