@@ -166,6 +166,21 @@ class ProfileLandingPageTests(unittest.TestCase):
         self.assertIn("three runtime", readme)
         self.assertNotIn("4 least-privilege", readme)
 
+    def test_each_selected_project_links_to_its_example(self) -> None:
+        readme = README_PATH.read_text(encoding="utf-8")
+        lines = [line for line in readme.splitlines() if line.startswith("- **[")]
+        examples = {
+            "airflow-dq-agent": "#run-airflow",
+            "api-usage-streaming": "#run-streaming",
+            "geocrawl": "projects/geocrawl/",
+            "invoice-exception-workbench": "#run-ledgerlens",
+        }
+        for repository, example in examples.items():
+            with self.subTest(repository=repository):
+                url = f"https://github.com/youzaina001/{repository}"
+                row, = [line for line in lines if f"]({url})" in line]
+                self.assertIn(f"](https://youzaina.fr/{example})", row)
+
     def test_palette_wcag_contrast(self) -> None:
         import generate_assets
 
