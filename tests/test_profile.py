@@ -172,7 +172,7 @@ class ProfileLandingPageTests(unittest.TestCase):
         examples = {
             "airflow-dq-agent": "#run-airflow",
             "api-usage-streaming": "#run-streaming",
-            "geocrawl": "projects/geocrawl/",
+            "geocrawl": "#run-geopipeline",
             "invoice-exception-workbench": "#run-ledgerlens",
         }
         for repository, example in examples.items():
@@ -180,6 +180,13 @@ class ProfileLandingPageTests(unittest.TestCase):
                 url = f"https://github.com/youzaina001/{repository}"
                 row, = [line for line in lines if f"]({url})" in line]
                 self.assertIn(f"](https://youzaina.fr/{example})", row)
+
+    def test_geocrawl_distinguishes_page_counts_from_distinct_words(self) -> None:
+        readme = README_PATH.read_text(encoding="utf-8")
+        row, = [line for line in readme.splitlines() if line.startswith("- **[geocrawl]")]
+        for count in ("1,694 distinct new words", "page counts total 1,697 words"):
+            with self.subTest(count=count):
+                self.assertIn(count, row)
 
     def test_palette_wcag_contrast(self) -> None:
         import generate_assets
